@@ -1,0 +1,20 @@
+{
+  "bytes": 2500000000,
+  "steps": [
+    {"run": ["juego/datos/convierte.py", "{disc}", "{made}/disco"], "says": "Converting places, models and text", "weight": 80, "fails": "^\\('mal'"},
+    {"run": ["juego/datos/sonido.py", "{disc}", "{made}/sonido"], "says": "Converting music and sound", "weight": 6, "fails": "^mal: [1-9]"}
+  ],
+  "as_is": ["SKB/sofkeybd.arc"],
+  "pack": ["juego/empaqueta.py", "{made}/as_is", "{made}/disco", "{made}/sonido", "{output}"],
+  "files": ["juego/datos/*.py", "juego/empaqueta.py"],
+  "native": [
+    {"library": "build/juego/liblz.dylib", "sources": ["juego/datos/lz.c"], "flags": ["-O3"]},
+    {"library": "build/juego/liblyt.dylib", "sources": ["juego/datos/pantallas.cpp", "convert/src/look.cpp", "convert/src/look_check.cpp", "convert/src/image.cpp", "convert/src/etc1.cpp"], "include": ["render/include"], "flags": ["-O2", "-std=c++20", "-ffp-contract=off", "-fvisibility=hidden"]},
+    {"library": "build/juego/libbrres.dylib", "sources": ["convert/src/brres_native.cpp", "convert/src/native_model.cpp", "convert/src/native_image.cpp", "convert/src/etc1.cpp", "convert/src/image.cpp", "convert/src/triangles.cpp", "convert/src/look.cpp", "convert/src/look_check.cpp", "convertidor/host/sueltas.cpp"], "include": ["render/include"], "flags": ["-O2", "-std=c++20", "-ffp-contract=off", "-fvisibility=hidden"]},
+    {"library": "build/juego/libcine.dylib", "sources": ["juego/datos/cine.cpp", "juego/nativo/src/port/cine.cpp"], "include": ["juego/nativo/include"], "flags": ["-O2", "-std=c++20", "-ffp-contract=off", "-fvisibility=hidden"]}
+  ],
+  "costs": {".thp": 0.05},
+  "env": {"SW_ASPECTOS": "aspectos.bin"},
+  "cache": ["convert/src/look.cpp", "convert/src/look.hpp", "juego/gpu/material.hpp", "render/include/render/native_format.h"],
+  "memo": ["comun.cierra", "brres.L.brres_nativo", "particulas.imagen", "cine.convierte(0>1)"]
+}

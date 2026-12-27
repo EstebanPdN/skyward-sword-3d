@@ -1,0 +1,5 @@
+{"Palanca", "andar; inclina el pajaro"}, {"C de golpe", "tajo hacia ese lado"}, {"C arriba", "alza la espada al cielo"},
+{"Tactil", "lento apunta, veloz corta"}, {"Y", "estocada"}, {"R", "escudo; corriendo, rodar"}, {"R + tajo", "ataque giratorio"},
+{"L", "fijar blanco"}, {"A", "accion; correr"}, {"B o ZR", "objeto; dejado, la rueda"}, {"X", "mirar y rastrear"},
+{"ZL", "bolsa"}, {"START", "mapa"}, {"SELECT", "coleccion"}, {"Arriba", "llamar a Fay"}, {"Abajo", "centrar el puntero"},
+{"Izq. o der.", "ayuda"},

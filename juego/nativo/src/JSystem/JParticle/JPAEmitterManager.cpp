@@ -1,0 +1,199 @@
+#include "JSystem/JParticle/JPAList.h"
+#include "JSystem/JSupport/JSUList.h"
+#include "egg/core/eggHeap.h"
+#include "JSystem/JParticle/JPAEmitterManager.h"
+#include "JSystem/JParticle/JPAEmitter.h"
+#include "JSystem/JParticle/JPAParticle.h"
+#include "JSystem/JParticle/JPAResourceManager.h"
+#include "JSystem/JUtility/JUTAssert.h"
+#include "egg/math/eggVector.h"
+#include "rvl/GX/GXTransform.h"
+#include "rvl/GX/GXTypes.h"
+#include "rvl/GX.h"
+#include "port/huella.hpp"
+
+JPAEmitterManager::JPAEmitterManager(u32 i_ptclNum, u32 i_emtrNum, EGG::Heap* pHeap, u8 i_gidMax,
+                                     u8 i_ridMax) {
+    emtrNum = i_emtrNum;
+    ptclNum = i_ptclNum;
+    gidMax = i_gidMax;
+    ridMax = i_ridMax;
+
+    JUT_ASSERT(40, emtrNum && ptclNum && gidMax && ridMax);
+
+    JPABaseEmitter* p_emtr_link = new (pHeap, 4) JPABaseEmitter[emtrNum];
+    JUT_ASSERT(44, p_emtr_link);
+    for (u32 i = 0; i < emtrNum; i++)
+        mFreeEmtrList.prepend(&p_emtr_link[i].mLink);
+
+    JPANode<JPABaseParticle>* p_ptcl_node = new (pHeap, 4) JPANode<JPABaseParticle>[ptclNum];
+    JUT_ASSERT(51, p_ptcl_node);
+    for (u32 i = 0; i < ptclNum; i++)
+        mPtclPool.push_back(&p_ptcl_node[i]);
+
+    pEmtrUseList = new (pHeap, 4) JSUList<JPABaseEmitter>[gidMax];
+    JUT_ASSERT(58, pEmtrUseList);
+    pResMgrAry = new (pHeap, 4) JPAResourceManager*[ridMax];
+    JUT_ASSERT(62, pResMgrAry)
+    for (int i = 0; i < ridMax; i++) {
+        pResMgrAry[i] = NULL;
+    }
+
+    pWd = new (pHeap, 4) JPAEmitterWorkData();
+    JUT_ASSERT(67, pWd);
+}
+
+JPABaseEmitter* JPAEmitterManager::createSimpleEmitterID(EGG::Vector3f const& pos,
+                                                         u16 resID, u8 group_id, u8 res_mgr_id,
+                                                         JPAEmitterCallBack* emtrCB,
+                                                         JPAParticleCallBack* ptclCB) {
+    JUT_ASSERT(88, group_id < gidMax);
+    JUT_ASSERT(89, res_mgr_id < ridMax);
+    JUT_ASSERT(90, pResMgrAry[res_mgr_id] != NULL);
+    port::huella(port::EFECTO, res_mgr_id << 16 | resID);
+    JPAResource* pRes = pResMgrAry[res_mgr_id]->getResource(resID);
+
+    if (pRes == NULL) {
+        JUT_WARN_DEVICE(94, 3, "JPA : User Index %d is NOT exist\n", resID);
+    } else if (mFreeEmtrList.getNumLinks() == 0) {
+        JUT_WARN_DEVICE(97, 3, "JPA : Can NOT create emitter more\n");
+    } else {
+        JSULink<JPABaseEmitter>* pLink = mFreeEmtrList.getFirst();
+        mFreeEmtrList.remove(pLink);
+        pEmtrUseList[group_id].append(pLink);
+        JPABaseEmitter* emtr = pLink->getObject();
+        emtr->init(this, pRes);
+        emtr->mpPtclPool = &mPtclPool;
+        emtr->mpEmtrCallBack = emtrCB;
+        emtr->mpPtclCallBack = ptclCB;
+        emtr->mGroupID = group_id;
+        emtr->mResMgrID = res_mgr_id;
+        emtr->mGlobalTrs.set(pos);
+        return emtr;
+    }
+
+    return NULL;
+}
+
+// SS addition
+void JPAEmitterManager::fn_80320E20(u8 group_id, f32 of_x, f32 of_z) {
+    JSULink<JPABaseEmitter> *pNext = NULL;
+    for (JSULink<JPABaseEmitter> *pLink = pEmtrUseList[group_id].getFirst(); pLink != pEmtrUseList[group_id].getEnd();
+         pLink = pNext) {
+        pNext = pLink->getNext();
+        JPABaseEmitter *pEmit = pLink->getObject();
+
+        EGG::Vector3f offset;
+        JPANode<JPABaseParticle> *pNextBase = NULL;
+
+        for (JPANode<JPABaseParticle> *baseLink = pEmit->mAlivePtclBase.getFirst();
+             baseLink != pEmit->mAlivePtclBase.getEnd(); baseLink = pNextBase) {
+            pNextBase = baseLink->getNext();
+        
+            JPABaseParticle *o = baseLink->getObject();
+            o->getOffsetPosition(offset);
+            offset.x += of_x;
+            offset.z += of_z;
+            o->setOffsetPosition(offset);
+        }
+
+        for (JPANode<JPABaseParticle> *childLink = pEmit->mAlivePtclChld.getFirst();
+             childLink != pEmit->mAlivePtclChld.getEnd(); childLink = pNextBase) {
+            pNextBase = childLink->getNext();
+
+            JPABaseParticle *o = childLink->getObject();
+            o->getOffsetPosition(offset);
+            offset.x += of_x;
+            offset.z += of_z;
+            o->setOffsetPosition(offset);
+        }
+    }
+}
+
+void JPAEmitterManager::calc(u8 group_id) {
+    JUT_ASSERT(154, group_id < gidMax);
+    JSULink<JPABaseEmitter>* pNext = NULL;
+    for (JSULink<JPABaseEmitter>* pLink = pEmtrUseList[group_id].getFirst();
+         pLink != pEmtrUseList[group_id].getEnd(); pLink = pNext) {
+        pNext = pLink->getNext();
+
+        JPABaseEmitter* emtr = pLink->getObject();
+
+        if (emtr->pRes->calc(pWd, emtr) && !emtr->checkStatus(0x200))
+            forceDeleteEmitter(emtr);
+    }
+}
+
+void JPAEmitterManager::draw(JPADrawInfo const* drawInfo, u8 group_id) {
+    JUT_ASSERT(192, group_id < gidMax);
+    drawInfo->getCamMtx(pWd->mPosCamMtx);
+    drawInfo->getPrjMtx(pWd->mPrjMtx);
+    calcYBBCam();
+    for (JSULink<JPABaseEmitter>* pLink = pEmtrUseList[group_id].getFirst();
+         pLink != pEmtrUseList[group_id].getEnd(); pLink = pLink->getNext()) {
+        JPABaseEmitter* emtr = pLink->getObject();
+        if (!emtr->checkStatus(0x04)) {
+            pWd->mpResMgr = pResMgrAry[emtr->mResMgrID];
+            emtr->pRes->draw(pWd, emtr);
+        }
+    }
+}
+
+void JPAEmitterManager::forceDeleteAllEmitter() {
+    for (u8 i = 0; i < gidMax; i++)
+        forceDeleteGroupEmitter(i);
+}
+
+void JPAEmitterManager::forceDeleteGroupEmitter(u8 group_id) {
+    JUT_ASSERT(288, group_id < gidMax);
+    while (pEmtrUseList[group_id].getNumLinks())
+        forceDeleteEmitter(pEmtrUseList[group_id].getLast()->getObject());
+}
+
+void JPAEmitterManager::forceDeleteEmitter(JPABaseEmitter* emtr) {
+    emtr->deleteAllParticle();
+    emtr->setStatus(0x300);
+    pEmtrUseList[emtr->getGroupID()].remove(&emtr->mLink);
+    mFreeEmtrList.prepend(&emtr->mLink);
+}
+
+void JPAEmitterManager::entryResourceManager(JPAResourceManager* resMgr, u8 resMgrID) {
+    JUT_ASSERT_MSG_F(325, resMgrID < ridMax && (pResMgrAry[resMgrID]) == NULL,
+                     "res_id %d res_id_max %d array[%d] = %x", resMgrID, ridMax, resMgrID,
+                     pResMgrAry[resMgrID]);
+    pResMgrAry[resMgrID] = resMgr;
+}
+
+void JPAEmitterManager::clearResourceManager(u8 res_mgr_id) {
+    JUT_ASSERT(339, res_mgr_id < ridMax);
+    for (u8 i = 0; i < gidMax; i++) {
+        JSULink<JPABaseEmitter>* pNext = NULL;
+        for (JSULink<JPABaseEmitter>* pLink = pEmtrUseList[i].getFirst();
+             pLink != pEmtrUseList[i].getEnd(); pLink = pNext) {
+            pNext = pLink->getNext();
+
+            if (res_mgr_id == pLink->getObject()->getResourceManagerID())
+                forceDeleteEmitter(pLink->getObject());
+        }
+    }
+
+    pResMgrAry[res_mgr_id] = NULL;
+}
+
+void JPAEmitterManager::calcYBBCam() {
+    EGG::Vector3f v(0.0f, pWd->mPosCamMtx[1][1], pWd->mPosCamMtx[2][1]);
+    JUT_ASSERT(367, !v.isZero());
+    v.normalise();
+    pWd->mYBBCamMtx[0][0] = 1.0f;
+    pWd->mYBBCamMtx[0][1] = 0.0f;
+    pWd->mYBBCamMtx[0][2] = 0.0f;
+    pWd->mYBBCamMtx[0][3] = pWd->mPosCamMtx[0][3];
+    pWd->mYBBCamMtx[1][0] = 0.0f;
+    pWd->mYBBCamMtx[1][1] = v.y;
+    pWd->mYBBCamMtx[1][2] = -v.z;
+    pWd->mYBBCamMtx[1][3] = pWd->mPosCamMtx[1][3];
+    pWd->mYBBCamMtx[2][0] = 0.0f;
+    pWd->mYBBCamMtx[2][1] = v.z;
+    pWd->mYBBCamMtx[2][2] = v.y;
+    pWd->mYBBCamMtx[2][3] = pWd->mPosCamMtx[2][3];
+}

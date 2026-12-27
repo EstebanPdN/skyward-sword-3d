@@ -1,0 +1,138 @@
+# Skyward Sword 3D
+
+![Icono de Skyward Sword 3D](assets/icon-48.png)
+
+Port experimental para **New Nintendo 3DS**. El motor dibuja en la pantalla superior con la GPU PICA200. La pantalla inferior muestra la terminal y recoge los gestos que simulan el mando de Wii.
+
+**Estado del proyecto** · Se ha comprobado el arranque manual, la selección de partida y la introducción en Azahar. Quedan funciones de juego sin implementar y falta validar una partida completa. El repositorio contiene el código del port y del conversor de datos. Para compilar se requiere por separado el árbol de [Skyward Sword](https://github.com/zeldaret/ss) con los cambios de desarrollo locales y los datos del disco estadounidense SOUE01. Este repositorio no incluye esos cambios de la decompilación, el disco, partidas ni un instalador.
+
+## Controles
+
+En **DATOS**, desliza sobre las estadísticas, debajo de las pestañas. El punto donde apoyas el lápiz orienta el mando. Un movimiento rápido de al menos 32 píxeles corta en una de ocho direcciones. Levanta el lápiz para iniciar otro corte. En la selección de partida y al apuntar, el gesto mueve el puntero. Pulsa A para confirmar.
+
+| Control | Acción |
+| --- | --- |
+| Botón deslizante | Caminar, navegar por las listas e inclinar el vuelo |
+| Palanca C | Mover el puntero o dar un tajo con un impulso. Mantenla arriba para alzar la espada |
+| A / B | Acción y carrera / objeto. Mantén B para elegir en la rueda |
+| X / Y | Mirar y rastrear / estocada |
+| L / R | Fijar blanco / escudo o rodar al correr. R con un tajo permite el giro |
+| ZL / ZR | Bolsa / objeto |
+| Cruz de control | Arriba llama a Fay, abajo centra el puntero y los lados abren la ayuda |
+| START / SELECT | Mapa / colección |
+
+En las otras pestañas, la terminal recibe los controles. Vuelve a DATOS con B. Mantén START y SELECT para salir.
+El CIA de juego (`000400000D052100`) ignora los guiones de pruebas que hayan quedado en la tarjeta. Un recorrido requiere una orden expresa desde la terminal o una compilación de pruebas.
+
+## Compilación y datos
+
+Consulta la [guía de compilación](juego/README.md) y la [arquitectura](ARQUITECTURA.md). El código de partida proviene de los colaboradores de zeldaret/ss (CC0). El port usa devkitARM y libctru. Los nombres, marcas y elementos gráficos del juego pertenecen a sus respectivos titulares. Proyecto independiente sin afiliación con Nintendo.
+
+## Dónde está cada cosa
+| Carpeta | Qué es |
+|---|---|
+| `juego/` | El programa: cómo se compila y se prueba (`juego/README.md`) |
+| `juego/gekko.py` | Lo que cambia respecto a `../ss` solo para la 3DS |
+| `juego/nativo/` | Partes del juego que dibujan, reescritas para PICA |
+| `juego/sistema/` | Hilos, memoria, archivos, mandos, sonido, partidas, terminal de abajo y volcados |
+| `juego/datos/` | Conversión de los archivos del disco |
+| `render/` | El motor de dibujo |
+| `consola/` | CIA, y copia rápida de los datos a la consola |
+| `convertidor/` | Código del conversor de Skyward Sword |
+| `ARQUITECTURA.md` | Reparto y reglas |
+
+## Generar los paquetes
+```sh
+cd juego && ../../herramientas/venv/bin/python objetos.py -j8 && ./rellena.sh
+./cia.sh --final                                                  # el de jugar:   ../build/consola/skyward_final.cia
+./cia.sh --prueba ../referencia/escenas.txt corta     # el de pruebas: ../build/consola/skyward.cia
+```
+En la tarjeta: `/3ds/Skyward/data.skyward`, `/3ds/Skyward/aspectos.bin` y `/3ds/dspfirm.cdc` (sonido). Programa y datos van juntos.
+La versión de pruebas requiere también el cliente de desarrollo de Forge Test.
+
+## Comparar con el original
+`referencia/`: `escenas.txt` (706 salas, con sitio y capa), `original.py` (las fotos del original) y `compara.py CARPETA`
+(láminas original | port | diferencia, posición de Link y de la cámara, y actores que faltan o sobran).
+
+**Huella**: con un `huella.txt` vacío en la tarjeta, el recorrido cuenta por actor cuántos números al azar, efectos, sonidos y estados pide, igual que
+`original.py`; `huella.py HUELLA` dice qué difiere. Si no sale nada, la lógica de esa escena va igual que la de la Wii. Es lo primero que hay que mirar: señala al
+actor que falla aunque en la foto no se note. Para saber qué función pide cada número al azar: `original.py … -a PERFIL` y, en el port, el número del perfil dentro de
+`huella.txt` (sale `tiradas.txt`; las direcciones, con `addr2line` sobre el `.elf`).
+Con `huella.txt`, los dos lados empiezan cada paso con las cargas del disco acabadas y la suerte de los sonidos fija: una escena sale siempre igual.
+
+**De dónde viene una diferencia** (todo en `referencia/`; los `.txt` del port quedan en la tarjeta, los del original en `ramas/p2/build/referencia/`):
+1. `sitios.py sitios.txt`: ¿está cada actor en el mismo sitio que en el original en cada foto?
+2. `primera.py azares.txt -h huella.txt`: el primer paso en que el azar deja de ser el mismo, y qué actores han pedido de más o de menos.
+3. `~N` al final de la línea de la escena, en los dos lados, y `tiradas.py tiradas.txt juego.elf`: la primera función que pide un número y no debía.
+El original repetido sale idéntico. Las nubes y lo que se recorta por la cámara sí pueden separarse por un decimal: miran si se pasa de un límite.
+
+**Prisa**: con un `rapido.txt` vacío el recorrido no espera a la pantalla y solo dibuja las fotos (100–300 pasos por segundo en el emulador). Sirve para buscar
+fallos en muchas salas, no para medir.
+
+## Fallos propios de la 3DS (buscar esto primero)
+- **«Vistas»**: una clase local con huecos (`u8 _0x330[…]`) para leer campos de otro actor. En la Wii enlaza; en la 3DS los campos están
+  en otro sitio y pisa memoria. Se usa la clase de verdad. `herramientas/vistas.py` las lista.
+- **Orden de los argumentos**: el compilador de la Wii los calcula de derecha a izquierda y GCC al revés. Importa cuando sacan números al azar.
+- `create` y `actorCreate` cambiados, funciones sin `return`, variables sin iniciar: `herramientas/emu.py` compara con el código original.
+- **Datos distintos con el código igual**: el informe de la decompilación solo mira instrucciones. Textos, constantes, colisiones, tablas de estados y punteros a
+  función se comparan con `herramientas/datos_mal.py [FILTRO]` (y `textos_mal.py`), y las tablas virtuales con `herramientas/vt_mal.py`. Pasarlos a cada entrega.
+- **Orden en que se crean los objetos globales**: en la Wii es el del enlazador (`config/SOUE01/splits.txt`: primero `main`, luego los REL). Lo imita `juego/enlaza.py`;
+  si cambia, desaparecen cosas (los insectos).
+- **Salas vecinas** (`RMPL` de `stage.bzs`): dos salas pueden apuntar a la misma lista. Lo convierte `juego/datos/otros.py`; si sale mal, faltan los actores de la sala de al lado.
+- **Cinemáticas** (`.stb`, `stb()` de `juego/datos/otros.py`): si un bloque sale mal convertido, la escena se queda parada con la cámara en 0,0,0. Pasó con el de
+  control («$ctl») y con el de sitios de referencia (`JCTB`). Las firmas que el juego guarda como número (`CTB`, `STB`) se dan la vuelta; las que guarda como letras (`FVB`), no.
+- **Decimal negativo guardado en un entero sin signo** (`u16 a = -3.5f`): la Wii da la vuelta (65533) y la 3DS lo deja en 0. Se pone `(s32)` delante, en `gekko.py`.
+- **Ensamblador**: `ss/include/common.h` anula `asm`; en un archivo del juego hay que escribir `__asm__` o la función queda vacía.
+- Nombres de 4 letras y banderas leídas como número: el orden de los bytes es el contrario.
+- Con 64 MB o más de MEM2, el juego reserva su montón de depuración (parche en `gekko.py`).
+
+## Medidas
+Las pruebas de juego y rendimiento se hacen en la New 3DS. La meta es 60 FPS en pantalla con un 40 % de margen.
+Se mantiene el reloj de juego de 30 pasos por segundo. En modo automático el motor intercala otra vista 3D cuando
+el coste de las últimas imágenes lo permite. Los controles, las colisiones y los eventos avanzan una vez por paso.
+
+- El registro `lcd` cuenta presentaciones en la pantalla superior, refrescos repetidos e imágenes intermedias.
+  Se mide desde el paso 12 y se interrumpe la ventana al guardar cada foto. Cada presentación cuenta un búfer
+  nuevo. Una cámara quieta puede producir imágenes de píxeles iguales.
+- En el CSV, `fps_lcd` es la frecuencia de presentación y `simulacion_hz` es la de la lógica en el mismo tramo.
+  `margen_a_60_pct` estima el margen frente al objetivo, usando 16,67 ms para montaje y GPU y 33,33 ms para
+  lógica y sonido. Las fases pueden solaparse o competir por un núcleo. Comprueba también los refrescos repetidos y
+  `gpu_o_montaje_sobre_10ms`. `espera_render_ms` mide la espera al reutilizar buffers y forma parte del tiempo de lógica.
+- Las columnas históricas `fps` y `libre_pct` corresponden a pasos del juego y al presupuesto de 30 Hz. La ventana
+  omite los dos primeros pasos y conserva hasta los últimos 512. El registro `margen` da los percentiles 95 por paso.
+- En el recorrido, `hz=30` fuerza una vista por paso y `hz=60` fuerza dos. Sin opción se usa el modo automático.
+  `59,60i` solicita también una copia del búfer intermedio mostrado antes del paso 60. El sufijo `-medio.png`
+  distingue esa foto de las que se comparan con el disco. El registro `equipo` separa túnica, espada y escudo
+  de los permisos de dibujo de cada animación. `SW_LISTA_INTERNA=1 ./cia.sh --prueba lista.txt` da prioridad
+  a esa lista sobre el archivo de la tarjeta solo para ese CIA de pruebas.
+
+Para comparar la caché de vídeo se admite `vram=N` al final de una línea de prueba. Usa `0` para desactivarla,
+`1` para imágenes, `2` para mallas o `3` para ambas (predeterminado). Cada escena vuelve a elegir el modo.
+Con nombres diferentes para la misma toma, añade `--alias nombre_prueba=nombre_original` al generar el informe.
+La compilación de forge.test comprueba ocasionalmente un bloque ADPCM y su estado final contra la ruta sin caché.
+Si detecta una diferencia, usa el resultado de esa ruta, desactiva la caché e indica el bloque en el registro.
+
+Para resumir uno o varios recorridos, usa `tools/informe_new3ds.py RUN [RUN ...] --referencia ../ramas/p2/build/referencia --salida build/consola/mediciones.csv`
+desde esta carpeta. RUN es la carpeta de resultados de forge.test. El informe contrasta las huellas del recibo, separa
+escenas fallidas y cuenta imágenes idénticas a 400 × 240. El error RGB medio solo incluye fotos con posición de Link,
+ojo y objetivo de cámara a cinco unidades o menos de la referencia. Un valor de cero indica coincidencia de píxeles.
+
+### Recorridos de pantalla en New 3DS
+
+El informe LCD local distingue las 103 pruebas del recorrido inicial de la
+selección local de 150 escenas. La selección se completa con varios recorridos.
+Para regenerar el mapa desde `port/`, pasa las carpetas de forge.test de más antigua a más reciente.
+`--seleccion` exige un resultado por entrada y comprueba escenario, sala, capa, entrada y noche.
+Conserva el último intento de cada identificador aunque haya fallado.
+
+```sh
+python3 tools/informe_new3ds.py "$RUN_96" "$RUN_103" "$RUN_PICA" "$RUN_CAMARA" "$RUN_RECORTE" "$RUN_FINAL" \
+  --consola "$CONSOLA" --referencia ../ramas/p2/build/referencia \
+  --alias control30=cuarto_link --seleccion "build/consola/Escenas seleccionadas.txt" \
+  --salida "build/consola/Mapa de rendimiento.csv"
+```
+
+La columna `source_sha256` identifica el CIA local y `cia_sha256` la imagen que preparó forge.test.
+Para volver a compilar, toma la lista con nombre propio. El empaquetador sobrescribe `build/consola/lista.txt`.
+La medida de proyección compara la longitud focal en píxeles de ambos ejes en las cámaras de perspectiva.
+La comparación de poses y efectos requiere además las capturas del mismo paso.

@@ -1,0 +1,192 @@
+#ifndef JPABASESHAPE_H
+#define JPABASESHAPE_H
+
+#include "common.h"
+#include "egg/egg_types.h"
+#include "render/native_format.h"
+#include "rvl/GX.h"
+
+class JPAEmitterWorkData;
+class JPABaseParticle;
+
+/**
+ * @ingroup jsystem-jparticle
+ * 
+ */
+struct JPABaseShapeData {
+    // Common header.
+    /* 0x00 */ u8 mMagic[4];
+    /* 0x04 */ u32 mSize;
+
+    /* 0x08 */ u32 mFlags;
+    /* 0x0C */ s16 mClrPrmAnmOffset;
+    /* 0x0E */ s16 mClrEnvAnmOffset;
+    /* 0x10 */ f32 mBaseSizeX;
+    /* 0x14 */ f32 mBaseSizeY;
+    /* 0x18 */ u16 mBlendModeCfg;
+    /* 0x1A */ u8 mAlphaCompareCfg;
+    /* 0x1B */ u8 mAlphaRef0;
+    /* 0x1C */ u8 mAlphaRef1;
+    /* 0x1D */ u8 mZModeCfg;
+    /* 0x1E */ u8 mTexFlg;
+    /* 0x1F */ u8 texAnmKeyNum;
+    /* 0x20 */ u8 mTexIdx;
+    /* 0x21 */ u8 mClrFlg;
+    /* 0x22 */ u8 prmAnmKeyNum;
+    /* 0x23 */ u8 envAnmKeyNum;
+    /* 0x24 */ s16 mClrAnmFrmMax;
+    /* 0x26 */ GXColor mClrPrm;
+    /* 0x2A */ GXColor mClrEnv;
+    /* 0x2E */ u8 mAnmRndm;
+    /* 0x2F */ u8 mClrAnmRndmMask;
+    /* 0x30 */ u8 mTexAnmRndmMask;
+};  // Size: 0x34
+
+/**
+ * @ingroup jsystem-jparticle
+ * 
+ */
+struct JPABaseShape {
+public:
+    JPABaseShape(u8 const*, EGG::Heap*);
+    native::PixelState getPixelState() const; // Mezcla, profundidad y prueba de alfa, como las quiere la PICA
+    u8 getColorWay() const { return (pBsd->mFlags >> 0x0F) & 0x07; } // Cómo se juntan imagen, prm y env (JPAPen.cpp)
+    u8 getAlphaWay() const { return (pBsd->mFlags >> 0x12) & 0x07; }
+
+    u32 getType() const { return (pBsd->mFlags >> 0) & 0x0F; }
+    u32 getDirType() const { return (pBsd->mFlags >> 4) & 0x07; }
+    u32 getRotType() const { return (pBsd->mFlags >> 7) & 0x07; }
+    u32 getBasePlaneType() const { return (pBsd->mFlags >> 10) & 0x01; }
+    u32 getTilingS() const { return (pBsd->mFlags >> 27) & 0x01; } // was 25
+    u32 getTilingT() const { return (pBsd->mFlags >> 28) & 0x01; } // was 26
+    BOOL isGlblClrAnm() const { return pBsd->mFlags & 0x00001000; }
+    BOOL isGlblTexAnm() const { return pBsd->mFlags & 0x00004000; }
+    BOOL isPrjTex() const { return pBsd->mFlags & 0x00400000; } // was 0x00100000
+    BOOL isDrawFwdAhead() const { return pBsd->mFlags & 0x00800000; } // was 0x00200000
+    BOOL isDrawPrntAhead() const { return pBsd->mFlags & 0x01000000; } // was 0x00400000
+    BOOL isClipOn() const { return pBsd->mFlags & 0x02000000; } // was 0x00800000
+    BOOL isTexCrdAnm() const { return pBsd->mFlags & 0x04000000; } // was 0x01000000
+    BOOL isNoDrawParent() const { return pBsd->mFlags >> 29 & 1; } // was 0x08000000
+    BOOL isNoDrawChild() const { return pBsd->mFlags >> 30 & 1; } // was 0x10000000
+
+    BOOL isPrmAnm() const { return pBsd->mClrFlg & 0x02; }
+    BOOL isEnvAnm() const { return pBsd->mClrFlg & 0x08; }
+    u32 getClrAnmType() const { return (pBsd->mClrFlg >> 4) & 0x07; }
+    s16 getClrAnmMaxFrm() const { return pBsd->mClrAnmFrmMax; }
+    void getPrmClr(GXColor* dst) const { *dst = pBsd->mClrPrm; }
+    void getPrmClr(s16 idx, GXColor* dst) const { *dst = mpPrmClrAnmTbl[idx]; }
+    void getEnvClr(GXColor* dst) const { *dst = pBsd->mClrEnv; }
+    void getEnvClr(s16 idx, GXColor* dst) const { *dst = mpEnvClrAnmTbl[idx]; }
+
+    BOOL isTexAnm() const { return pBsd->mTexFlg & 0x01; }
+    u32 getTexAnmType() const { return (pBsd->mTexFlg >> 2) & 0x07; }
+    u8 getTexIdx() const { return pBsd->mTexIdx; }
+    u8 getTexIdx(u8 idx) const { return mpTexIdxAnimTbl[idx]; }
+
+    f32 getBaseSizeX() const { return pBsd->mBaseSizeX; }
+    f32 getBaseSizeY() const { return pBsd->mBaseSizeY; }
+    u8 getClrLoopOfstMask() const { return pBsd->mClrAnmRndmMask; }
+    s32 getClrLoopOfst(u8 param_1) const { return getClrLoopOfstMask() & param_1; }
+    u8 getTexLoopOfstMask() const { return pBsd->mTexAnmRndmMask; }
+    s32 getTexLoopOfst(u8 param_1) const { return getTexLoopOfstMask() & param_1; }
+    u8 getLoopOfstValue() const { return pBsd->mAnmRndm; }
+
+    f32 getIncTransX() const { return ((f32*)mpTexCrdMtxAnmTbl)[5]; }
+    f32 getInitTransX() const { return ((f32*)mpTexCrdMtxAnmTbl)[0]; }
+    f32 getIncTransY() const { return ((f32*)mpTexCrdMtxAnmTbl)[6]; }
+    f32 getInitTransY() const { return ((f32*)mpTexCrdMtxAnmTbl)[1]; }
+    f32 getIncScaleX() const { return ((f32*)mpTexCrdMtxAnmTbl)[7]; }
+    f32 getInitScaleX() const { return ((f32*)mpTexCrdMtxAnmTbl)[2]; }
+    f32 getIncScaleY() const { return ((f32*)mpTexCrdMtxAnmTbl)[8]; }
+    f32 getInitScaleY() const { return ((f32*)mpTexCrdMtxAnmTbl)[3]; }
+    f32 getIncRot() const { return ((f32*)mpTexCrdMtxAnmTbl)[9]; }
+    f32 getInitRot() const { return ((f32*)mpTexCrdMtxAnmTbl)[4]; }
+    u8 getTexAnmKeyNum() const { return pBsd->texAnmKeyNum; }
+
+public:
+    /* 0x00 */ const JPABaseShapeData* pBsd;
+    /* 0x04 */ const void* mpTexCrdMtxAnmTbl;
+    /* 0x08 */ const u8* mpTexIdxAnimTbl;
+    /* 0x0C */ GXColor* mpPrmClrAnmTbl;
+    /* 0x10 */ GXColor* mpEnvClrAnmTbl;
+    u32 mAlphaTest; // native::PixelState::alphaTest
+};
+
+/**
+ * @ingroup jsystem-jparticle
+ * 
+ */
+struct JPAClrAnmKeyData {
+    /* 0x0 */ s16 index;
+    /* 0x2 */ GXColor color;
+};
+
+void JPACalcTexIdxNormal(JPAEmitterWorkData*);
+void JPACalcTexIdxRepeat(JPAEmitterWorkData*);
+void JPACalcTexIdxReverse(JPAEmitterWorkData*);
+void JPACalcTexIdxMerge(JPAEmitterWorkData*);
+void JPACalcTexIdxRandom(JPAEmitterWorkData*);
+void JPACalcPrm(JPAEmitterWorkData*);
+void JPACalcEnv(JPAEmitterWorkData*);
+void JPACalcClrIdxNormal(JPAEmitterWorkData*);
+void JPACalcClrIdxRepeat(JPAEmitterWorkData*);
+void JPACalcClrIdxReverse(JPAEmitterWorkData*);
+void JPACalcClrIdxMerge(JPAEmitterWorkData*);
+void JPACalcClrIdxRandom(JPAEmitterWorkData*);
+
+void JPACalcTexIdxNormal(JPAEmitterWorkData*, JPABaseParticle*);
+void JPACalcTexIdxRepeat(JPAEmitterWorkData*, JPABaseParticle*);
+void JPACalcTexIdxReverse(JPAEmitterWorkData*, JPABaseParticle*);
+void JPACalcTexIdxMerge(JPAEmitterWorkData*, JPABaseParticle*);
+void JPACalcTexIdxRandom(JPAEmitterWorkData*, JPABaseParticle*);
+void JPACalcPrm(JPAEmitterWorkData*, JPABaseParticle*);
+void JPACalcEnv(JPAEmitterWorkData*, JPABaseParticle*);
+void JPACalcClrIdxNormal(JPAEmitterWorkData*, JPABaseParticle*);
+void JPACalcClrIdxRepeat(JPAEmitterWorkData*, JPABaseParticle*);
+void JPACalcClrIdxReverse(JPAEmitterWorkData*, JPABaseParticle*);
+void JPACalcClrIdxMerge(JPAEmitterWorkData*, JPABaseParticle*);
+void JPACalcClrIdxRandom(JPAEmitterWorkData*, JPABaseParticle*);
+void JPACalcColorCopy(JPAEmitterWorkData*, JPABaseParticle*);
+
+// SS addition
+void fn_8031C2C0(JPAEmitterWorkData*);
+void JPADrawStripe(JPAEmitterWorkData*);
+void JPADrawStripeX(JPAEmitterWorkData*);
+void JPADrawEmitterCallBackB(JPAEmitterWorkData*);
+void JPALoadTex(JPAEmitterWorkData*);
+void JPALoadTexAnm(JPAEmitterWorkData*);
+void JPAGenTexCrdMtxIdt(JPAEmitterWorkData*);
+void JPAGenCalcTexCrdMtxAnm(JPAEmitterWorkData*);
+void JPAGenTexCrdMtxAnm(JPAEmitterWorkData*);
+void JPAGenTexCrdMtxPrj(JPAEmitterWorkData*);
+void JPALoadPosMtxCam(JPAEmitterWorkData*);
+void JPASetLineWidth(JPAEmitterWorkData*);
+void JPASetPointSize(JPAEmitterWorkData*);
+void JPARegistPrm(JPAEmitterWorkData*);
+void JPARegistEnv(JPAEmitterWorkData*);
+void JPARegistPrmEnv(JPAEmitterWorkData*);
+
+void JPADrawPoint(JPAEmitterWorkData*, JPABaseParticle*);
+void JPADrawLine(JPAEmitterWorkData*, JPABaseParticle*);
+void JPADrawRotBillboard(JPAEmitterWorkData*, JPABaseParticle*);
+void JPADrawBillboard(JPAEmitterWorkData*, JPABaseParticle*);
+void JPADrawRotDirection(JPAEmitterWorkData*, JPABaseParticle*);
+void JPADrawDirection(JPAEmitterWorkData*, JPABaseParticle*);
+void JPADrawRotation(JPAEmitterWorkData*, JPABaseParticle*);
+void JPADrawDBillboard(JPAEmitterWorkData*, JPABaseParticle*);
+void JPADrawRotYBillboard(JPAEmitterWorkData*, JPABaseParticle*);
+void JPADrawYBillboard(JPAEmitterWorkData*, JPABaseParticle*);
+void JPADrawParticleCallBack(JPAEmitterWorkData*, JPABaseParticle*);
+void JPALoadTexAnm(JPAEmitterWorkData*, JPABaseParticle*);
+void JPASetPointSize(JPAEmitterWorkData*, JPABaseParticle*);
+void JPASetLineWidth(JPAEmitterWorkData*, JPABaseParticle*);
+void JPALoadCalcTexCrdMtxAnm(JPAEmitterWorkData*, JPABaseParticle*);
+// SS addition
+void fn_8031A8C0(JPAEmitterWorkData*, JPABaseParticle*);
+void JPARegistAlpha(JPAEmitterWorkData*, JPABaseParticle*);
+void JPARegistEnv(JPAEmitterWorkData*, JPABaseParticle*);
+void JPARegistAlphaEnv(JPAEmitterWorkData*, JPABaseParticle*);
+void JPARegistPrmAlpha(JPAEmitterWorkData*, JPABaseParticle*);
+void JPARegistPrmAlphaEnv(JPAEmitterWorkData*, JPABaseParticle*);
+
+#endif /* JPABASESHAPE_H */
