@@ -27,6 +27,14 @@ rm -f "$exe"
 
 La compilación normal de juego arranca con la introducción. Los guiones `teclas.txt`, `escena.txt` y `prueba.txt` se reservan para pruebas explícitas. El arranque con rastro usa `prueba.sh`. En el CIA final se puede iniciar un recorrido manualmente desde PRUEBA si hay un archivo `escenas.txt`.
 
+### Comprobaciones en New 3DS XL y Azahar
+
+- La consola arrancó el CIA de juego con un recorrido antiguo en la tarjeta. El registro indicó arranque manual y se mostró la introducción con los datos de rendimiento en la pantalla inferior.
+- En Azahar, con `prueba.txt`, `teclas.txt` y `escena.txt` presentes, la versión normal esperó la entrada del jugador. Se comprobó la selección de archivos con el lápiz, la creación de una partida, el movimiento con el botón deslizante en la academia y la vista en primera persona con X, el lápiz y la palanca C.
+- Una prueba aislada en Azahar usó el bosque de Farone (`F100`, entrada 50) con espada. Un impulso de la palanca C desenvainó el arma. Para cada una de las ocho direcciones se inyectaron tres muestras de posición al detector, separadas por 33 ms. Cada trazo produjo un ataque (acción 109) y volvió al reposo antes del siguiente. El recorrido y la inyección de muestras quedan fuera del CIA instalado.
+
+Estas pruebas no cubren todas las herramientas y combates ni miden la sensibilidad del lápiz en la consola física.
+
 ## Piezas
 - `gekko.py`: traduce a C el ensamblador de la Wii (73 trozos) y aplica unos pocos parches de texto (`PARCHES`). Escribe en `../build/juego/gen`.
 - `compat.h`, `include/`: lo que le falta a devkitARM respecto al compilador de la Wii.

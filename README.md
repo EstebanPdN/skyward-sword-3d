@@ -4,11 +4,11 @@
 
 Port experimental para **New Nintendo 3DS**. El motor dibuja en la pantalla superior con la GPU PICA200. La pantalla inferior muestra la terminal y recoge los gestos que simulan el mando de Wii.
 
-**Estado del proyecto** · Se ha comprobado el arranque manual, la selección de partida y la introducción en Azahar. Quedan funciones de juego sin implementar y falta validar una partida completa. El repositorio contiene el código del port y del conversor de datos. Para compilar se requiere por separado el árbol de [Skyward Sword](https://github.com/zeldaret/ss) con los cambios de desarrollo locales y los datos del disco estadounidense SOUE01. Este repositorio no incluye esos cambios de la decompilación, el disco, partidas ni un instalador.
+**Estado del proyecto** · El CIA arranca en modo manual en New 3DS XL. En Azahar se han comprobado la selección de partida, la introducción, el desplazamiento y la vista en primera persona. Consulta las [pruebas de control](juego/README.md#pruebas). Quedan funciones de juego sin implementar y falta validar una partida completa. El repositorio contiene el código del port y del conversor de datos. Para compilar se requiere por separado el árbol de [Skyward Sword](https://github.com/zeldaret/ss) con los cambios de desarrollo locales y los datos del disco estadounidense SOUE01. Este repositorio no incluye esos cambios de la decompilación, el disco, partidas ni un instalador.
 
 ## Controles
 
-En **DATOS**, desliza sobre las estadísticas, debajo de las pestañas. El punto donde apoyas el lápiz orienta el mando. Un movimiento rápido de al menos 32 píxeles corta en una de ocho direcciones. Levanta el lápiz para iniciar otro corte. En la selección de partida y al apuntar, el gesto mueve el puntero. Pulsa A para confirmar.
+En **DATOS**, desliza sobre las estadísticas, debajo de las pestañas. El punto donde apoyas el lápiz orienta el mando. Pulsa X para mirar y mueve el lápiz despacio para apuntar. Un movimiento rápido de al menos 32 píxeles corta en una de ocho direcciones. Levanta el lápiz para iniciar otro corte. En la selección de partida y al apuntar, el gesto mueve el puntero. La espada debe estar disponible en la partida y en la zona actual. Pulsa A para confirmar.
 
 | Control | Acción |
 | --- | --- |
@@ -51,6 +51,9 @@ En la tarjeta: `/3ds/Skyward/data.skyward`, `/3ds/Skyward/aspectos.bin` y `/3ds/
 La versión de pruebas requiere también el cliente de desarrollo de Forge Test.
 
 ## Comparar con el original
+
+Las notas siguientes describen el entorno de desarrollo. Las herramientas auxiliares de la decompilación, los registros de consola y las imágenes de referencia se mantienen fuera del repositorio.
+
 `referencia/`: `escenas.txt` (706 salas, con sitio y capa), `original.py` (las fotos del original) y `compara.py CARPETA`
 (láminas original | port | diferencia, posición de Link y de la cámara, y actores que faltan o sobran).
 
