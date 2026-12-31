@@ -1,8 +1,40 @@
-# Skyward Sword 3D
+<h1 align="center">Skyward Sword 3D</h1>
 
-![Icono de Skyward Sword 3D](assets/icon-48.png)
+<p align="center">
+  <a href="https://github.com/EstebanPdN/skyward-sword-3d/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2FEstebanPdN%2Fskyward-sword-3d%2Freleases%3Fper_page%3D100&amp;query=%24.length&amp;label=releases" alt="Publicaciones en GitHub" height="22"></a>
+  <a href="#compilación-y-datos"><img src="https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Festebanpdn.github.io%2Fskyward-sword-3d.html&amp;query=%2F%2F%2A%5B%40class%3D%27sky-platform%27%5D%2Ftext%28%29%5Blast%28%29%5D&amp;label=plataforma&amp;color=466982" alt="Plataforma del port" height="22"></a>
+  <a href="https://github.com/EstebanPdN/skyward-sword-3d/graphs/contributors"><img src="https://img.shields.io/github/languages/top/EstebanPdN/skyward-sword-3d?color=7359a5" alt="Lenguaje principal" height="22"></a>
+  <a href="https://github.com/EstebanPdN/skyward-sword-3d"><img src="https://img.shields.io/github/stars/EstebanPdN/skyward-sword-3d?style=flat&amp;color=a56c19&amp;label=estrellas" alt="Estrellas en GitHub" height="22"></a>
+  <a href="https://github.com/EstebanPdN/skyward-sword-3d/issues"><img src="https://img.shields.io/github/issues-raw/EstebanPdN/skyward-sword-3d?color=7559A2&amp;label=incidencias" alt="Incidencias abiertas" height="22"></a>
+</p>
 
-Port experimental para **New Nintendo 3DS**. El motor dibuja en la pantalla superior con la GPU PICA200. La pantalla inferior muestra la terminal y recoge los gestos que simulan el mando de Wii.
+<p align="center">
+  <img src="consola/cartel.png" alt="Skyward Sword 3D" width="256">
+</p>
+
+<p align="center">
+  <strong>Port experimental para New Nintendo 3DS.</strong>
+</p>
+
+<p align="center">
+  <a href="#controles">Controles</a> ·
+  <a href="#compilación-y-datos">Compilación</a> ·
+  <a href="#dónde-está-cada-cosa">Carpetas</a> ·
+  <a href="#generar-los-paquetes">Paquetes</a> ·
+  <a href="#medidas">Medidas</a> ·
+  <a href="https://estebanpdn.github.io/skyward-sword-3d.html">Sitio del port</a>
+</p>
+
+<p align="center">
+  <a href="https://estebanpdn.github.io/"><img src="https://raw.githubusercontent.com/EstebanPdN/CitroGX/1954162cdf331aaa0b5793b4b95fcc43497b8c1d/docs/images/website.svg" alt="Website" width="142" height="46"></a>
+  <a href="https://estebanpdn.github.io/discord"><img src="https://raw.githubusercontent.com/EstebanPdN/CitroGX/1954162cdf331aaa0b5793b4b95fcc43497b8c1d/docs/images/discord-official.svg" alt="Join Discord" width="166" height="46"></a>
+  <a href="https://www.youtube.com/@EstebansForge"><img src="https://raw.githubusercontent.com/EstebanPdN/CitroGX/1954162cdf331aaa0b5793b4b95fcc43497b8c1d/docs/images/youtube.svg" alt="YouTube" width="142" height="46"></a>
+  <a href="https://www.patreon.com/c/EstebanPdN"><img src="https://raw.githubusercontent.com/EstebanPdN/CitroGX/1954162cdf331aaa0b5793b4b95fcc43497b8c1d/docs/images/patreon.svg" alt="Support on Patreon" width="216" height="46"></a>
+</p>
+
+<img align="left" src="assets/icon-48.png" alt="Icono de Skyward Sword 3D" width="48">
+
+El motor dibuja en la pantalla superior con la GPU PICA200. La pantalla inferior muestra la terminal y recoge los gestos que simulan el mando de Wii.
 
 **Estado del proyecto** · El CIA arranca en modo manual en New 3DS XL. En Azahar se han comprobado la selección de partida, la introducción, el desplazamiento y la vista en primera persona. Consulta las [pruebas de control](juego/README.md#pruebas). Quedan funciones de juego sin implementar y falta validar una partida completa. El repositorio contiene el código del port y del conversor de datos. Para compilar se requiere por separado el árbol de [Skyward Sword](https://github.com/zeldaret/ss) con los cambios de desarrollo locales y los datos del disco estadounidense SOUE01. Este repositorio no incluye esos cambios de la decompilación, el disco, partidas ni un instalador.
 
