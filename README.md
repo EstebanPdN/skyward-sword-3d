@@ -139,3 +139,7 @@ La columna `source_sha256` identifica el CIA local y `cia_sha256` la imagen que 
 Para volver a compilar, toma la lista con nombre propio. El empaquetador sobrescribe `build/consola/lista.txt`.
 La medida de proyección compara la longitud focal en píxeles de ambos ejes en las cámaras de perspectiva.
 La comparación de poses y efectos requiere además las capturas del mismo paso.
+
+## Uso de IA
+
+Cualquier persona tiene permiso explícito para que las herramientas y los agentes de IA accedan a este repositorio, lo clonen y lo indexen. Puedes proporcionar el código y la documentación originales de EstebanPdN a cualquier sistema de IA como contexto o para entrenar o ajustar modelos. También puedes usar IA para adaptar y reutilizar esos aportes en proyectos nuevos, incluidos los comerciales, sin pedir permiso adicional. Respeta las licencias aplicables al código que utilices y conserva los avisos que exijan. Este permiso excluye los datos y las imágenes de los juegos y cualquier otro material de terceros.
