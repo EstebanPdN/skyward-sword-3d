@@ -13,16 +13,16 @@
 </p>
 
 <p align="center">
-  <strong>Port experimental para New Nintendo 3DS.</strong>
+  <strong>Port experimental de <em>The Legend of Zelda: Skyward Sword</em> para New Nintendo 3DS.</strong>
 </p>
 
 <p align="center">
+  <a href="#descarga-e-instalación">Descarga</a> ·
+  <a href="#funciones">Funciones</a> ·
   <a href="#controles">Controles</a> ·
-  <a href="#compilación-y-datos">Compilación</a> ·
-  <a href="#dónde-está-cada-cosa">Carpetas</a> ·
-  <a href="#generar-los-paquetes">Paquetes</a> ·
-  <a href="#medidas">Medidas</a> ·
-  <a href="https://estebanpdn.github.io/skyward-sword-3d.html">Sitio del port</a>
+  <a href="#compilación">Compilar</a> ·
+  <a href="#créditos">Créditos</a> ·
+  <a href="#comunidad-y-reportes-de-fallos">Reportar fallos</a>
 </p>
 
 <p align="center">
@@ -32,13 +32,27 @@
   <a href="https://www.patreon.com/c/EstebanPdN"><img src="https://raw.githubusercontent.com/EstebanPdN/CitroGX/1954162cdf331aaa0b5793b4b95fcc43497b8c1d/docs/images/patreon.svg" alt="Support on Patreon" width="216" height="46"></a>
 </p>
 
-<img align="left" src="assets/icon-48.png" alt="Icono de Skyward Sword 3D" width="48">
+<p align="center">Este proyecto se desarrolló con la ayuda de <a href="https://openai.com/codex/">OpenAI Codex</a> y <a href="https://claude.com/product/claude-code">Claude Code</a>.</p>
 
-El motor dibuja en la pantalla superior con la GPU PICA200. La pantalla inferior muestra la terminal y recoge los gestos que simulan el mando de Wii.
+## Funciones
 
-**Estado del proyecto** · El CIA arranca en modo manual en New 3DS XL. En Azahar se han comprobado la selección de partida, la introducción, el desplazamiento y la vista en primera persona. Consulta las [pruebas de control](juego/README.md#pruebas). Quedan funciones de juego sin implementar y falta validar una partida completa. El repositorio contiene el código del port y del conversor de datos. Para compilar se requiere por separado el árbol de [Skyward Sword](https://github.com/zeldaret/ss) con los cambios de desarrollo locales y los datos del disco estadounidense SOUE01. Este repositorio no incluye esos cambios de la decompilación, el disco, partidas ni un instalador.
+Mueve el lápiz en la pantalla táctil para apuntar. Deslízalo rápido para atacar en una de ocho direcciones.
 
-## Controles
+<p align="center">
+  <img src="https://raw.githubusercontent.com/EstebanPdN/estebanpdn.github.io/8a0bf8b0bfa7a591c1e2abbf6f262931583fd488/public/assets/skyward/flight.webp" alt="El pelícaro rojo frente al sol" width="520">
+</p>
+
+En la pestaña **DATOS**, pulsa **X** para mirar. Elige la partida con el puntero y confirma con **A**. En vuelo, usa el botón deslizante para inclinarte.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/EstebanPdN/estebanpdn.github.io/8a0bf8b0bfa7a591c1e2abbf6f262931583fd488/public/assets/skyward/island.webp" alt="Pelícaros sobre las islas de Altárea" width="48%">
+  <img src="https://raw.githubusercontent.com/EstebanPdN/estebanpdn.github.io/8a0bf8b0bfa7a591c1e2abbf6f262931583fd488/public/assets/skyward/quest.webp" alt="Selección de partida" width="48%">
+</p>
+
+<a id="controles"></a>
+
+<details>
+<summary>Controles de juego y de la terminal</summary>
 
 En **DATOS**, desliza sobre las estadísticas, debajo de las pestañas. El punto donde apoyas el lápiz orienta el mando. Pulsa X para mirar y mueve el lápiz despacio para apuntar. Un movimiento rápido de al menos 32 píxeles corta en una de ocho direcciones. Levanta el lápiz para iniciar otro corte. En la selección de partida y al apuntar, el gesto mueve el puntero. La espada debe estar disponible en la partida y en la zona actual. Pulsa A para confirmar.
 
@@ -56,11 +70,47 @@ En **DATOS**, desliza sobre las estadísticas, debajo de las pestañas. El punto
 En las otras pestañas, la terminal recibe los controles. Vuelve a DATOS con B. Mantén START y SELECT para salir.
 El CIA de juego (`000400000D052100`) ignora los guiones de pruebas que hayan quedado en la tarjeta. Un recorrido requiere una orden expresa desde la terminal o una compilación de pruebas.
 
-## Compilación y datos
+</details>
 
-Consulta la [guía de compilación](juego/README.md) y la [arquitectura](ARQUITECTURA.md). El código de partida proviene de los colaboradores de zeldaret/ss (CC0). El port usa devkitARM y libctru. Los nombres, marcas y elementos gráficos del juego pertenecen a sus respectivos titulares. Proyecto independiente sin afiliación con Nintendo.
+## Descarga e instalación
 
-## Dónde está cada cosa
+[Skyward Sword 3D](https://estebanpdn.github.io/skyward-sword-3d.html) está en desarrollo. Solo hay [código fuente](https://github.com/EstebanPdN/skyward-sword-3d), sin instalador público. Se han probado la selección de partida, la introducción, el movimiento y la vista en primera persona. Queda por validar una partida completa.
+
+Necesitas una New Nintendo 3DS y tu propio disco estadounidense de Wii (`SOUE01`). En macOS, prepara los datos con `python3 convertidor/rehaz.py -d /ruta/al/disco-extraido`. Usa archivos de la misma compilación.
+
+| Archivo | Ubicación en la SD |
+| --- | --- |
+| Datos del juego | `/3ds/Skyward/data.skyward` |
+| Aspectos | `/3ds/Skyward/aspectos.bin` |
+| Audio de la consola | `/3ds/dspfirm.cdc` |
+
+## Gráficos
+
+<img align="left" src="assets/icon-48.png" alt="Icono de Skyward Sword 3D" width="48">
+
+El [motor del port](ARQUITECTURA.md) envía las órdenes de dibujo al PICA200 de la 3DS. El conversor prepara en el Mac los datos gráficos del disco.
+
+<a id="compilación-y-datos"></a>
+<a id="generar-los-paquetes"></a>
+
+## Compilación
+
+La [guía de compilación](juego/README.md) requiere devkitPro, Python 3, zsh y el árbol de [Skyward Sword](https://github.com/zeldaret/ss) con cambios locales que no se incluyen aquí. El repositorio por sí solo no permite generar el juego completo.
+
+```sh
+cd juego
+../../herramientas/venv/bin/python objetos.py -j8
+./rellena.sh
+./cia.sh --final
+```
+
+El CIA se genera en `../build/consola/skyward_final.cia`. Consulta las [pruebas de control](juego/README.md#pruebas).
+
+<a id="dónde-está-cada-cosa"></a>
+
+<details>
+<summary>Carpetas del proyecto</summary>
+
 | Carpeta | Qué es |
 |---|---|
 | `juego/` | El programa: cómo se compila y se prueba (`juego/README.md`) |
@@ -73,16 +123,12 @@ Consulta la [guía de compilación](juego/README.md) y la [arquitectura](ARQUITE
 | `convertidor/` | Código del conversor de Skyward Sword |
 | `ARQUITECTURA.md` | Reparto y reglas |
 
-## Generar los paquetes
-```sh
-cd juego && ../../herramientas/venv/bin/python objetos.py -j8 && ./rellena.sh
-./cia.sh --final                                                  # el de jugar:   ../build/consola/skyward_final.cia
-./cia.sh --prueba ../referencia/escenas.txt corta     # el de pruebas: ../build/consola/skyward.cia
-```
-En la tarjeta: `/3ds/Skyward/data.skyward`, `/3ds/Skyward/aspectos.bin` y `/3ds/dspfirm.cdc` (sonido). Programa y datos van juntos.
-La versión de pruebas requiere también el cliente de desarrollo de Forge Test.
+</details>
 
-## Comparar con el original
+<details>
+<summary>Comparación y pruebas del motor</summary>
+
+### Comparar con el original
 
 Las notas siguientes describen el entorno de desarrollo. Las herramientas auxiliares de la decompilación, los registros de consola y las imágenes de referencia se mantienen fuera del repositorio.
 
@@ -104,7 +150,8 @@ El original repetido sale idéntico. Las nubes y lo que se recorta por la cámar
 **Prisa**: con un `rapido.txt` vacío el recorrido no espera a la pantalla y solo dibuja las fotos (100–300 pasos por segundo en el emulador). Sirve para buscar
 fallos en muchas salas, no para medir.
 
-## Fallos propios de la 3DS (buscar esto primero)
+### Fallos propios de la 3DS (buscar esto primero)
+
 - **«Vistas»**: una clase local con huecos (`u8 _0x330[…]`) para leer campos de otro actor. En la Wii enlaza; en la 3DS los campos están
   en otro sitio y pisa memoria. Se usa la clase de verdad. `herramientas/vistas.py` las lista.
 - **Orden de los argumentos**: el compilador de la Wii los calcula de derecha a izquierda y GCC al revés. Importa cuando sacan números al azar.
@@ -121,7 +168,8 @@ fallos en muchas salas, no para medir.
 - Nombres de 4 letras y banderas leídas como número: el orden de los bytes es el contrario.
 - Con 64 MB o más de MEM2, el juego reserva su montón de depuración (parche en `gekko.py`).
 
-## Medidas
+### Medidas
+
 Las pruebas de juego y rendimiento se hacen en la New 3DS. La meta es 60 FPS en pantalla con un 40 % de margen.
 Se mantiene el reloj de juego de 30 pasos por segundo. En modo automático el motor intercala otra vista 3D cuando
 el coste de las últimas imágenes lo permite. Los controles, las colisiones y los eventos avanzan una vez por paso.
@@ -172,6 +220,18 @@ Para volver a compilar, toma la lista con nombre propio. El empaquetador sobresc
 La medida de proyección compara la longitud focal en píxeles de ambos ejes en las cámaras de perspectiva.
 La comparación de poses y efectos requiere además las capturas del mismo paso.
 
-## Uso de IA
+</details>
 
-Cualquier persona tiene permiso explícito para que las herramientas y los agentes de IA accedan a este repositorio, lo clonen y lo indexen. Puedes proporcionar el código y la documentación originales de EstebanPdN a cualquier sistema de IA como contexto o para entrenar o ajustar modelos. También puedes usar IA para adaptar y reutilizar esos aportes en proyectos nuevos, incluidos los comerciales, sin pedir permiso adicional. Respeta las licencias aplicables al código que utilices y conserva los avisos que exijan. Este permiso excluye los datos y las imágenes de los juegos y cualquier otro material de terceros.
+## Licencia
+
+El código de partida de zeldaret/ss se distribuye bajo CC0. Los nombres, marcas y gráficos pertenecen a sus respectivos titulares. Este proyecto es independiente de Nintendo.
+
+## Créditos
+
+[zeldaret/ss](https://github.com/zeldaret/ss) y sus colaboradores aportaron la decompilación. El port usa devkitARM y libctru.
+
+## Comunidad y reportes de fallos
+
+[Discord](https://estebanpdn.github.io/discord) · [Reportar un fallo](https://github.com/EstebanPdN/skyward-sword-3d/issues)
+
+Indica el modelo de consola, la revisión del código, la zona y los pasos para reproducir el fallo. Mantén en privado los datos del disco, las partidas y los volcados.
